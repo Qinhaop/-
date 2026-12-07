@@ -1,0 +1,28 @@
+name: Build AI Freedom IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: 下载仓库
+        uses: actions/checkout@v4
+
+      - name: 检查文件
+        run: |
+          echo "开始检查项目文件"
+          ls -la
+
+      - name: 查找 IPA
+        run: |
+          find . -name "*.ipa" -print
+
+      - name: 上传构建文件
+        uses: actions/upload-artifact@v4
+        with:
+          name: AI-Freedom-IPA
+          path: "*.ipa"
+          if-no-files-found: warn
