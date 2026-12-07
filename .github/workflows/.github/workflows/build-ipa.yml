@@ -1,0 +1,43 @@
+
+name: Build AI Freedom IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract ZIP
+        run: |
+          mkdir -p unpacked
+          unzip -q AI_Freedom_CloudBuild_iPhone.zip -d unpacked
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        working-directory: unpacked/AIFreedom
+        run: xcodegen generate
+
+      - name: Build IPA
+        working-directory: unpacked/AIFreedom
+        run: |
+          xcodebuild -project AIFreedom.xcodeproj \
+            -scheme AIFreedom \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/AIFreedom.app Payload/
+          zip -r AI-Freedom.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AI-Freedom-IPA
+          path: unpacked/AIFreedom/AI-Freedom.ipa
